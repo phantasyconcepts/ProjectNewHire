@@ -8,48 +8,26 @@ Here is what it would actually take across each layer.
 
 ---
 
-### 1. The Core Professional Graph (LinkedIn Layer)
+### [1. The Core Professional Graph (LinkedIn Layer)](https://github.com/phantasyconcepts/ProjectNewHire/blob/main/Documentation/DataStorage/README.md)
 
-We need a clean, structured data model separate from the social feed:
 
-* **Identity & Auth:** A single identity provider (Keycloak, Authentik, or custom OIDC/OAuth2) that ties together a user's structured CV, messaging, video rooms, and federated handle (`@user@ourdomain.com`).
-* **Core Entities:** Profiles (work history, skills, certifications), organizations/company pages, job listings, and a connection graph (bidirectional "colleagues" vs. unidirectional "followers").
-* **Search & Discovery:** PostgreSQL with `pgvector` or Meilisearch/OpenSearch for filtering candidates, jobs, and posts.
 
-### 2. The Inbuilt Mastodon / ActivityPub Layer
+### [2. The Inbuilt Mastodon / ActivityPub Layer](https://github.com/phantasyconcepts/ProjectNewHire/tree/main/Documentation/ActivityPub/README.md)
 
-Embedding a full Mastodon instance (Ruby on Rails, Sidekiq, Redis, Postgres) directly inside another app is heavy and creates two competing user databases. We have two much cleaner options:
 
-* **Option A (Recommended for MVP): Sidecar ActivityPub Server.** Run a lightweight, API-first ActivityPub implementation (like **GoToSocial** or **Takahē**) alongside our core app, synced via our OIDC provider.
-* **Option B: Native ActivityPub Implementation.** Implement the core W3C protocols directly in our backend (Rust, Java, or Go): **WebFinger** (discovery), **Actor** JSON-LD objects, **Inbox/Outbox** delivery queues, and **HTTP Signatures**.
-* **Key Tradeoff:** our professional resume/job data stays strictly inside our own DB/API, while public posts, comments, and follows federate out to Mastodon, Threads, and the wider Fediverse.
 
-### 3. The CU-SeeMe Style Video & Presentation System
+### [3. The CU-SeeMe Style Video & Presentation System](https://github.com/phantasyconcepts/ProjectNewHire/blob/main/Documentation/CUSEEME-VPS/README.md)
 
-What made CU-SeeMe iconic was the **reflector model**: lightweight, low-friction, drop-in multi-pane rooms where anyone could broadcast or lurk without scheduling a formal meeting. Today, that maps directly to a **WebRTC Selective Forwarding Unit (SFU)**:
+### [4. Interfacing with Zoom & WebEx](https://github.com/phantasyconcepts/ProjectNewHire/tree/main/Documentation/VideoConferencing#readme)
 
-* **The Modern Reflector:** Use **LiveKit**, **mediasoup**, or **Janus** instead of rolling our own WebRTC media server. An SFU receives one stream from each broadcaster and selectively forwards it to viewers (handling adaptive bitrates and simulcast automatically).
-* **CU-SeeMe UX:** Persistent, topic-based rooms (e.g., `#java-architecture-lounge`, `#remote-hiring-fair`) with tiled, optionally low-framerate/low-bandwidth video grids and push-to-talk or open audio.
-* **Presentations:** Use `getDisplayMedia()` for screen sharing, and push synchronized slide decks or collaborative canvas/whiteboard updates over **WebRTC Data Channels** or WebSockets (far lighter on bandwidth than streaming full 1080p video of static slides).
-* **NAT Traversal:** We must run **STUN/TURN** servers (e.g., `coturn`) so users behind strict corporate firewalls can actually connect.
 
-### 4. Interfacing with Zoom & WebEx
 
-We have three escalating tiers of integration:
+### [5. Infrastructure, Ops & Real-World Hurdles](https://github.com/phantasyconcepts/ProjectNewHire/blob/main/Documentation/NonfuntionalRequirements/README.md#1-infrastructure-ops--real-world-hurdles)
 
-* **Tier 1 (Practical MVP — API & OAuth):** Let users link their Zoom/WebEx accounts via OAuth. Schedule meetings, generate join links, and attach them to calendar invites or job interviews inside our app. Zero media-bridging cost.
-* **Tier 2 (Embedded UI — Web SDKs):** Embed the Zoom Meeting SDK or WebEx Web SDK inside our room view so users don't have to leave the browser tab.
-* **Tier 3 (True Media Bridging — SIP/H.323):** Connecting our WebRTC SFU directly into a Zoom or WebEx room requires a SIP/media gateway (and paid Zoom Cloud Room Connector / WebEx enterprise licensing). Only worth doing if paying corporate clients demand it.
 
-### 5. Infrastructure, Ops & Real-World Hurdles
 
-* **Bandwidth & Egress Costs:** Video is the #1 bill-killer. A single active room with 10 people streaming 720p adds up fast on AWS/GCP egress. Hosting our SFU/TURN nodes on providers with generous or unmetered egress (like Hetzner, OVH, or DigitalOcean) keeps costs predictable.
-* **Trust, Safety & Federation:** The moment we connect to Mastodon, we inherit Fediverse moderation expectations (defederation lists, spam/bot defense, CSAM scanning, and user-level blocking). We will also need automated spam/recruiter-scam filtering for the job board.
-* **Enterprise Compliance:** If companies use our platform for interviews and hiring, they will eventually ask about SSO/SAML, GDPR data deletion, and SOC 2 compliance.
+### [6. Realistic MVP Scope & Effort](https://github.com/phantasyconcepts/ProjectNewHire/blob/main/Documentation/NonfuntionalRequirements/README.md#1-infrastructure-ops--real-world-hurdles)
 
-### 6. Realistic MVP Scope & Effort
 
-* **Solo Developer (Part-Time):** ~4–6 months to get a working proof of concept using off-the-shelf pieces (**PostgreSQL + OIDC + LiveKit + GoToSocial sidecar + Zoom/WebEx OAuth links**).
-* **Small Team (2–3 Engineers):** ~3–4 months to a polished, production-ready beta capable of handling small communities and live virtual networking events.
 
 ---
